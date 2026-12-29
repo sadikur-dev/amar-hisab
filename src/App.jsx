@@ -306,7 +306,7 @@ export default function App() {
       <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-100">
         <div className="max-w-lg mx-auto px-4 h-14 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <img src="/icon.svg" alt="Amar Hisab" className="w-8 h-8 rounded-xl shadow-xs" />
+            <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="Amar Hisab" className="w-8 h-8 rounded-xl shadow-xs" />
             <div>
               <h1 className="text-base font-extrabold text-slate-900 leading-tight">আমার হিসাব</h1>
               <p className="text-[10px] text-slate-500 font-medium leading-none">
