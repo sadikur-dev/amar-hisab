@@ -1,4 +1,4 @@
-const CACHE_NAME = 'amar-hisab-v13';
+const CACHE_NAME = 'amar-hisab-v14';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', (event) => {

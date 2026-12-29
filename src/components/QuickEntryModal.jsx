@@ -132,7 +132,7 @@ export function QuickEntryModal({
           </div>
 
           {/* Date & Person */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="space-y-3">
             <div>
               <label className="flex items-center gap-1 text-xs font-semibold text-slate-600 mb-1.5">
                 <Calendar className="w-3.5 h-3.5 text-teal-600" /> তারিখ
@@ -164,13 +164,13 @@ export function QuickEntryModal({
 
           {/* Quick Person chips */}
           {suggestions.length > 0 && (
-            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            <div className="flex flex-wrap items-center gap-1.5">
               {suggestions.map((name) => (
                 <button
                   key={name}
                   type="button"
                   onClick={() => setPerson(name)}
-                  className={`shrink-0 text-xs px-3 py-1.5 rounded-full border font-medium transition ${
+                  className={`text-xs px-3 py-1.5 rounded-full border font-medium transition ${
                     person === name
                       ? 'bg-teal-600 text-white border-teal-600'
                       : 'bg-white text-slate-600 border-slate-200 hover:border-teal-300'
