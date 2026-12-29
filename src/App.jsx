@@ -108,7 +108,10 @@ export default function App() {
         return false;
       }
 
-      if (syncingRef.current) return false;
+      if (syncingRef.current) {
+        markPendingSync(true);
+        return false;
+      }
       syncingRef.current = true;
       setSyncStatus('syncing');
       if (!silent) setSyncMessage('Google Sheet-এ সিঙ্ক হচ্ছে...');
@@ -321,9 +324,22 @@ export default function App() {
   };
 
   const handleImportJSON = (parsed) => {
-    if (Array.isArray(parsed.transactions)) setTransactions(parsed.transactions);
-    if (Array.isArray(parsed.projects) && parsed.projects.length > 0) setProjects(parsed.projects);
+    const nextTx = Array.isArray(parsed.transactions) ? parsed.transactions : transactions;
+    const nextProj =
+      Array.isArray(parsed.projects) && parsed.projects.length > 0 ? parsed.projects : projects;
+    setTransactions(nextTx);
+    setProjects(nextProj);
+    if (!isOnline) {
+      markPendingSync(true);
+      showToast('অফলাইনে রিস্টোর হয়েছে • নেট এলে আপডেট হবে');
+      return;
+    }
     showToast('ব্যাকআপ রিস্টোর হয়েছে');
+    if (autoSync && sheetsUrl) {
+      runPushSync(sheetsUrl, nextTx, nextProj, true);
+    } else if (sheetsUrl) {
+      markPendingSync(true);
+    }
   };
 
   const ledger = useMemo(() => computePersonLedgers(transactions), [transactions]);
@@ -581,11 +597,6 @@ export default function App() {
         {tab === 'settings' && (
           <SettingsView
             sheetsUrl={sheetsUrl}
-            isOnline={isOnline}
-            pendingSync={pendingSync}
-            syncStatus={syncStatus}
-            lastSync={lastSync}
-            onSyncNow={() => runSmartSync(false)}
             lastSync={lastSync}
             autoSync={autoSync}
             syncStatus={syncStatus}
@@ -600,10 +611,20 @@ export default function App() {
               setTransactions(DEFAULT_TRANSACTIONS);
               setProjects(DEFAULT_PROJECTS);
               showToast('ডেমো ডেটা লোড হয়েছে');
+              if (autoSync && sheetsUrl && isOnline) {
+                runPushSync(sheetsUrl, DEFAULT_TRANSACTIONS, DEFAULT_PROJECTS, true);
+              } else if (sheetsUrl) {
+                markPendingSync(true);
+              }
             }}
             onClearAllData={() => {
               setTransactions([]);
               showToast('সব লেনদেন মুছে ফেলা হয়েছে');
+              if (autoSync && sheetsUrl && isOnline) {
+                runPushSync(sheetsUrl, [], projects, true);
+              } else if (sheetsUrl) {
+                markPendingSync(true);
+              }
             }}
           />
         )}
