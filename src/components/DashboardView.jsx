@@ -8,6 +8,7 @@ import {
   Plus,
   Cloud,
   CloudOff,
+  RefreshCw,
 } from 'lucide-react';
 import { formatBDT, PROJECT_COLORS } from '../lib/types';
 import { ProjectIcon } from './ProjectIcon';
@@ -20,6 +21,11 @@ export function DashboardView({
   recentTransactions,
   projectMap,
   sheetsUrl,
+  isOnline = true,
+  pendingSync = false,
+  syncStatus = 'idle',
+  lastSync,
+  onSyncNow,
   onOpenEntry,
   onNavigate,
   onSelectProject,
@@ -32,17 +38,54 @@ export function DashboardView({
         {/* Main Hero Balance Card */}
         <div className="lg:col-span-8 rounded-3xl bg-gradient-to-br from-teal-700 via-teal-600 to-emerald-600 p-5 lg:p-6 text-white shadow-xl shadow-teal-700/15 flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <p className="text-xs lg:text-sm font-medium text-teal-100">নেট দেনা-পাওনা অবস্থান</p>
-              <span
-                className={`inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-0.5 rounded-full ${
-                  sheetsUrl ? 'bg-white/20 text-white' : 'bg-black/20 text-teal-100'
+              <button
+                type="button"
+                onClick={() => (sheetsUrl ? onSyncNow?.() : onNavigate('settings'))}
+                disabled={syncStatus === 'syncing'}
+                title={
+                  sheetsUrl
+                    ? 'Google Sheet-এর সাথে এখনই সিঙ্ক করুন'
+                    : 'সেটিংসে গিয়ে Google Sheet কানেক্ট করুন'
+                }
+                className={`inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1 rounded-full border transition cursor-pointer active:scale-95 ${
+                  !isOnline
+                    ? 'bg-amber-400/20 text-amber-100 border-amber-300/30'
+                    : sheetsUrl
+                    ? pendingSync
+                      ? 'bg-amber-400 text-slate-900 border-amber-300 hover:bg-amber-300 shadow-xs'
+                      : 'bg-white/20 hover:bg-white/30 text-white border-white/25'
+                    : 'bg-black/20 hover:bg-black/30 text-teal-50 border-white/15'
                 }`}
               >
-                {sheetsUrl ? <Cloud className="w-3 h-3" /> : <CloudOff className="w-3 h-3" />}
-                {sheetsUrl ? 'Sheet সংযুক্ত' : 'লোকাল মোড'}
-              </span>
+                {syncStatus === 'syncing' ? (
+                  <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                ) : !isOnline ? (
+                  <CloudOff className="w-3.5 h-3.5" />
+                ) : sheetsUrl ? (
+                  <RefreshCw className="w-3.5 h-3.5" />
+                ) : (
+                  <Cloud className="w-3.5 h-3.5" />
+                )}
+                <span>
+                  {syncStatus === 'syncing'
+                    ? 'সিঙ্ক হচ্ছে...'
+                    : !isOnline
+                    ? 'অফলাইন'
+                    : sheetsUrl
+                    ? pendingSync
+                      ? 'সিঙ্ক করুন'
+                      : 'সিঙ্ক'
+                    : 'Sheet সিঙ্ক'}
+                </span>
+              </button>
             </div>
+            {lastSync && sheetsUrl && (
+              <p className="text-[10px] text-teal-100/80 mt-1 text-right">
+                সর্বশেষ সিঙ্ক: {new Date(lastSync).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}
+              </p>
+            )}
 
             <p className="text-3xl lg:text-4xl font-extrabold mt-1.5 tabular-nums tracking-tight">
               {ledger.netPosition >= 0 ? '+' : '-'}

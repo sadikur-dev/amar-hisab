@@ -174,32 +174,79 @@ export default function App() {
   }, [pendingSync, sheetsUrl, autoSync, transactions, projects, runPushSync]);
 
   const runPullSync = useCallback(
-    async (urlOverride) => {
+    async (urlOverride, silent = false) => {
       const targetUrl = (urlOverride !== undefined ? urlOverride : sheetsUrl).trim();
       if (!targetUrl) {
-        setSyncStatus('error');
-        setSyncMessage('আগে Google Sheets-এর Web App URL সেভ করুন।');
-        return;
+        if (!silent) {
+          setSyncStatus('error');
+          setSyncMessage('আগে Google Sheets-এর Web App URL সেভ করুন।');
+        }
+        return false;
       }
+      if (syncingRef.current) return false;
+      syncingRef.current = true;
       setSyncStatus('syncing');
-      setSyncMessage('Google Sheet থেকে ডেটা আনা হচ্ছে...');
+      if (!silent) setSyncMessage('Google Sheet থেকে ডেটা আনা হচ্ছে...');
       try {
         const res = await pullFromGoogleSheets(targetUrl);
-        if (Array.isArray(res.transactions)) setTransactions(res.transactions);
-        if (Array.isArray(res.projects) && res.projects.length > 0) setProjects(res.projects);
+        if (Array.isArray(res.transactions)) {
+          if (!silent || res.transactions.length > 0) {
+            setTransactions(res.transactions);
+          }
+        }
+        if (Array.isArray(res.projects) && res.projects.length > 0) {
+          setProjects(res.projects);
+        }
         const ts = res.syncedAt || new Date().toISOString();
         setLastSync(ts);
         saveSyncSettings({ lastSync: ts });
         setSyncStatus('ok');
         setSyncMessage('Google Sheet থেকে সর্বশেষ হিসাব লোড হয়েছে!');
-        showToast('Sheet থেকে ডেটা আপডেট হয়েছে');
+        if (!silent) showToast('Google Sheet সিঙ্ক সম্পন্ন');
+        return true;
       } catch (err) {
         setSyncStatus('error');
         setSyncMessage(err.message || 'ডেটা আনতে সমস্যা হয়েছে।');
+        if (!silent) showToast('সিঙ্ক ব্যর্থ হয়েছে — আবার চেষ্টা করুন');
+        return false;
+      } finally {
+        syncingRef.current = false;
       }
     },
     [sheetsUrl, showToast]
   );
+
+  // Smart sync: push if local unsynced changes exist, otherwise pull latest from Sheet
+  const runSmartSync = useCallback(
+    async (silent = false) => {
+      if (!sheetsUrl.trim()) {
+        if (!silent) {
+          setTab('settings');
+          showToast('আগে Google Sheet-এর URL সেভ করুন');
+        }
+        return false;
+      }
+      if (typeof navigator !== 'undefined' && !navigator.onLine) {
+        if (!silent) showToast('ইন্টারনেট নেই — অফলাইনে সেভ আছে');
+        return false;
+      }
+      if (pendingSync) {
+        return runPushSync(sheetsUrl, transactions, projects, silent);
+      }
+      return runPullSync(sheetsUrl, silent);
+    },
+    [sheetsUrl, pendingSync, transactions, projects, runPushSync, runPullSync, showToast]
+  );
+
+  // Auto-sync on app open
+  const didAutoSyncRef = useRef(false);
+  useEffect(() => {
+    if (didAutoSyncRef.current) return;
+    didAutoSyncRef.current = true;
+    if (sheetsUrl && autoSync && typeof navigator !== 'undefined' && navigator.onLine) {
+      runSmartSync(true);
+    }
+  }, [sheetsUrl, autoSync, runSmartSync]);
 
   const handleSaveSheetsSettings = (patch) => {
     if (patch.sheetsUrl !== undefined) setSheetsUrl(patch.sheetsUrl);
@@ -387,14 +434,18 @@ export default function App() {
             </div>
             {sheetsUrl && isOnline && (
               <button
-                onClick={() => runPushSync()}
+                onClick={() => runSmartSync(false)}
                 disabled={syncStatus === 'syncing'}
                 className="w-full py-1.5 rounded-lg bg-white hover:bg-teal-50 border border-slate-200 text-teal-700 text-[11px] font-bold flex items-center justify-center gap-1.5 transition"
               >
                 <RefreshCw
                   className={`w-3.5 h-3.5 ${syncStatus === 'syncing' ? 'animate-spin' : ''}`}
                 />
-                {pendingSync ? 'এখনই সিঙ্ক করুন' : 'Sheet সিঙ্ক করুন'}
+                {syncStatus === 'syncing'
+                  ? 'সিঙ্ক হচ্ছে...'
+                  : pendingSync
+                  ? 'এখনই সিঙ্ক করুন'
+                  : 'Sheet সিঙ্ক করুন'}
               </button>
             )}
           </div>
@@ -451,7 +502,7 @@ export default function App() {
               )}
               {sheetsUrl && isOnline && !pendingSync && (
                 <button
-                  onClick={() => runPushSync()}
+                  onClick={() => runSmartSync(false)}
                   disabled={syncStatus === 'syncing'}
                   title="Google Sheet সিঙ্ক করুন"
                   className="p-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-700 transition"
@@ -483,6 +534,11 @@ export default function App() {
             recentTransactions={recentTransactions}
             projectMap={projectMap}
             sheetsUrl={sheetsUrl}
+            isOnline={isOnline}
+            pendingSync={pendingSync}
+            syncStatus={syncStatus}
+            lastSync={lastSync}
+            onSyncNow={() => runSmartSync(false)}
             onOpenEntry={openEntry}
             onNavigate={setTab}
             onSelectProject={setSelectedProjectId}
@@ -525,6 +581,11 @@ export default function App() {
         {tab === 'settings' && (
           <SettingsView
             sheetsUrl={sheetsUrl}
+            isOnline={isOnline}
+            pendingSync={pendingSync}
+            syncStatus={syncStatus}
+            lastSync={lastSync}
+            onSyncNow={() => runSmartSync(false)}
             lastSync={lastSync}
             autoSync={autoSync}
             syncStatus={syncStatus}
