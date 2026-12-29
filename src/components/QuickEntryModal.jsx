@@ -34,7 +34,7 @@ export function QuickEntryModal({
 
   if (!isOpen) return null;
 
-  const suggestions = Array.from(new Set(['আম্মু', 'ভাই', ...knownPeople])).slice(0, 8);
+  const suggestions = Array.from(new Set(knownPeople)).slice(0, 12);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -151,7 +151,7 @@ export function QuickEntryModal({
               </label>
               <input
                 type="text"
-                placeholder="যেমন: আম্মু, করিম"
+                placeholder="নাম"
                 value={person}
                 onChange={(e) => {
                   setPerson(e.target.value);
