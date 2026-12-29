@@ -65,6 +65,7 @@ export default function App() {
 
   const [syncStatus, setSyncStatus] = useState('idle'); // 'idle' | 'syncing' | 'ok' | 'error'
   const [syncMessage, setSyncMessage] = useState('');
+  const [sheetConnected, setSheetConnected] = useState(false);
   const [toast, setToast] = useState('');
   const syncingRef = useRef(false);
 
@@ -127,6 +128,7 @@ export default function App() {
         markPendingSync(false);
         saveSyncSettings({ lastSync: ts, pendingSync: false });
         setSyncStatus('ok');
+        setSheetConnected(true);
         setSyncMessage('সফলভাবে Google Sheet-এ সেভ হয়েছে!');
         if (reason === 'reconnect') {
           showToast('ইন্টারনেট এসেছে — Google Sheet আপডেট হয়েছে!');
@@ -137,6 +139,7 @@ export default function App() {
       } catch (err) {
         markPendingSync(true);
         setSyncStatus('error');
+        setSheetConnected(false);
         setSyncMessage(
           (err.message || 'সিঙ্ক ব্যর্থ হয়েছে।') + ' (অপেক্ষমাণ আছে — পরে অটো চেষ্টা হবে)'
         );
@@ -208,11 +211,13 @@ export default function App() {
         setLastSync(ts);
         saveSyncSettings({ lastSync: ts });
         setSyncStatus('ok');
+        setSheetConnected(true);
         setSyncMessage('Google Sheet থেকে সর্বশেষ হিসাব লোড হয়েছে!');
         if (!silent) showToast('Google Sheet সিঙ্ক সম্পন্ন');
         return true;
       } catch (err) {
         setSyncStatus('error');
+        setSheetConnected(false);
         setSyncMessage(err.message || 'ডেটা আনতে সমস্যা হয়েছে।');
         if (!silent) showToast('সিঙ্ক ব্যর্থ হয়েছে — আবার চেষ্টা করুন');
         return false;
@@ -386,23 +391,28 @@ export default function App() {
     }
   };
 
-  const ledger = useMemo(() => computePersonLedgers(transactions), [transactions]);
+  // Only display real data once connected to Google Sheet; otherwise show all zeros
+  const isSheetActive = sheetConnected && isOnline && syncStatus !== 'error' && Boolean(sheetsUrl.trim());
+  const visibleTransactions = isSheetActive ? transactions : [];
+  const visibleProjects = isSheetActive ? projects : [];
+
+  const ledger = useMemo(() => computePersonLedgers(visibleTransactions), [visibleTransactions]);
   const projectSummaries = useMemo(
-    () => computeProjectSummaries(projects, transactions),
-    [projects, transactions]
+    () => computeProjectSummaries(visibleProjects, visibleTransactions),
+    [visibleProjects, visibleTransactions]
   );
-  const stats = useMemo(() => computeOverallStats(transactions), [transactions]);
+  const stats = useMemo(() => computeOverallStats(visibleTransactions), [visibleTransactions]);
   const projectMap = useMemo(
-    () => Object.fromEntries(projects.map((p) => [p.id, p.name])),
-    [projects]
+    () => Object.fromEntries(visibleProjects.map((p) => [p.id, p.name])),
+    [visibleProjects]
   );
   const knownPeople = useMemo(() => ledger.people.map((p) => p.person), [ledger.people]);
   const recentTransactions = useMemo(
     () =>
-      [...transactions]
+      [...visibleTransactions]
         .sort((a, b) => (b.date + b.createdAt).localeCompare(a.date + a.createdAt))
         .slice(0, 6),
-    [transactions]
+    [visibleTransactions]
   );
 
   const openEntry = (defaults = {}) => setEntryModal({ open: true, defaults });
@@ -686,7 +696,7 @@ export default function App() {
 
         {tab === 'history' && (
           <HistoryView
-            transactions={transactions}
+            transactions={visibleTransactions}
             projectMap={projectMap}
             onDeleteTx={handleDeleteTransaction}
           />
