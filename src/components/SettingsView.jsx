@@ -5,8 +5,6 @@ import {
   CloudDownload,
   Download,
   Upload,
-  RotateCcw,
-  Trash2,
   CheckCircle2,
   AlertCircle,
   Loader2,
@@ -34,8 +32,6 @@ export function SettingsView({
   onPushToSheets,
   onPullFromSheets,
   onImportJSON,
-  onResetSampleData,
-  onClearAllData,
 }) {
   const [urlInput, setUrlInput] = useState(sheetsUrl || DEFAULT_SHEETS_URL);
   const [pinInput, setPinInput] = useState(syncPin || '');
@@ -259,33 +255,6 @@ export function SettingsView({
         >
           <Upload className="w-4 h-4" /> আগের JSON ব্যাকআপ রিস্টোর করুন
         </button>
-      </div>
-
-      {/* Reset / Clear */}
-      <div className="bg-white rounded-3xl p-5 border border-slate-100 shadow-xs space-y-2.5">
-        <h3 className="text-sm font-bold text-slate-900">ডেটা ম্যানেজমেন্ট</h3>
-        <div className="grid grid-cols-2 gap-2.5">
-          <button
-            onClick={() => {
-              if (confirm('ডেমো ডেটা লোড করবেন? বর্তমান ডেটা রিপ্লেস হবে।')) {
-                onResetSampleData();
-              }
-            }}
-            className="py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold flex items-center justify-center gap-1.5 border border-amber-200 transition"
-          >
-            <RotateCcw className="w-3.5 h-3.5" /> ডেমো ডেটা
-          </button>
-          <button
-            onClick={() => {
-              if (confirm('সব হিসাব মুছে একদম নতুনভাবে শুরু করবেন?')) {
-                onClearAllData();
-              }
-            }}
-            className="py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold flex items-center justify-center gap-1.5 border border-rose-200 transition"
-          >
-            <Trash2 className="w-3.5 h-3.5" /> সব মুছুন
-          </button>
-        </div>
       </div>
       </div>
     </div>

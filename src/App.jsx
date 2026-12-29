@@ -12,10 +12,6 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import {
-  DEFAULT_PROJECTS,
-  DEFAULT_TRANSACTIONS,
-} from './lib/types';
-import {
   DEFAULT_SHEETS_URL,
   loadLocalState,
   saveTransactions,
@@ -716,25 +712,6 @@ export default function App() {
             onPushToSheets={(url, pin) => runPushSync(url, transactions, projects, false, '', pin)}
             onPullFromSheets={(url, pin) => runPullSync(url, false, pin)}
             onImportJSON={handleImportJSON}
-            onResetSampleData={() => {
-              setTransactions(DEFAULT_TRANSACTIONS);
-              setProjects(DEFAULT_PROJECTS);
-              showToast('ডেমো ডেটা লোড হয়েছে');
-              if (autoSync && sheetsUrl && isOnline) {
-                runPushSync(sheetsUrl, DEFAULT_TRANSACTIONS, DEFAULT_PROJECTS, true);
-              } else if (sheetsUrl) {
-                markPendingSync(true);
-              }
-            }}
-            onClearAllData={() => {
-              setTransactions([]);
-              showToast('সব লেনদেন মুছে ফেলা হয়েছে');
-              if (autoSync && sheetsUrl && isOnline) {
-                runPushSync(sheetsUrl, [], projects, true);
-              } else if (sheetsUrl) {
-                markPendingSync(true);
-              }
-            }}
           />
         )}
         </main>
