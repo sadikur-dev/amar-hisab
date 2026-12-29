@@ -241,7 +241,7 @@ export default function App() {
     [sheetsUrl, pendingSync, transactions, projects, runPushSync, runPullSync, showToast]
   );
 
-  // Auto-sync on app open
+  // Auto-sync on app open and when switching back to the app/tab
   const didAutoSyncRef = useRef(false);
   useEffect(() => {
     if (didAutoSyncRef.current) return;
@@ -249,6 +249,21 @@ export default function App() {
     if (sheetsUrl && autoSync && typeof navigator !== 'undefined' && navigator.onLine) {
       runSmartSync(true);
     }
+  }, [sheetsUrl, autoSync, runSmartSync]);
+
+  useEffect(() => {
+    const onFocusSync = () => {
+      if (
+        document.visibilityState === 'visible' &&
+        sheetsUrl &&
+        autoSync &&
+        navigator.onLine
+      ) {
+        runSmartSync(true);
+      }
+    };
+    document.addEventListener('visibilitychange', onFocusSync);
+    return () => document.removeEventListener('visibilitychange', onFocusSync);
   }, [sheetsUrl, autoSync, runSmartSync]);
 
   const handleSaveSheetsSettings = (patch) => {
