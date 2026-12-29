@@ -307,6 +307,22 @@ export default function App() {
     }
   };
 
+  const handleUpdateProject = (updatedProj) => {
+    const nextProj = projects.map((p) => (p.id === updatedProj.id ? { ...p, ...updatedProj } : p));
+    setProjects(nextProj);
+    if (!isOnline) {
+      markPendingSync(true);
+      showToast(`"${updatedProj.name}" অফলাইনে আপডেট হয়েছে`);
+      return;
+    }
+    showToast(`"${updatedProj.name}" কার্ড আপডেট হয়েছে`);
+    if (autoSync && sheetsUrl) {
+      runPushSync(sheetsUrl, transactions, nextProj, true);
+    } else if (sheetsUrl) {
+      markPendingSync(true);
+    }
+  };
+
   const handleDeleteProject = (id) => {
     const nextProj = projects.filter((p) => p.id !== id);
     setProjects(nextProj);
@@ -578,6 +594,7 @@ export default function App() {
             selectedProjectId={selectedProjectId}
             onSelectProject={setSelectedProjectId}
             onAddProject={handleAddProject}
+            onUpdateProject={handleUpdateProject}
             onDeleteProject={handleDeleteProject}
             onAddEntryForProject={(projectId) =>
               openEntry({ projectId, category: 'responsibility' })

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowLeft, Plus, Trash2, Users, X } from 'lucide-react';
+import { ArrowLeft, Plus, Trash2, Users, X, Pencil } from 'lucide-react';
 import { formatBDT, generateId, PROJECT_COLORS, PROJECT_ICONS } from '../lib/types';
 import { ProjectIcon } from './ProjectIcon';
 import { TransactionRow } from './TransactionRow';
@@ -9,11 +9,13 @@ export function ProjectsView({
   selectedProjectId,
   onSelectProject,
   onAddProject,
+  onUpdateProject,
   onDeleteProject,
   onAddEntryForProject,
   onDeleteTx,
 }) {
   const [showCreate, setShowCreate] = useState(false);
+  const [editingProject, setEditingProject] = useState(null);
   const [name, setName] = useState('');
   const [budget, setBudget] = useState('');
   const [description, setDescription] = useState('');
@@ -22,22 +24,161 @@ export function ProjectsView({
 
   const selectedProject = projectSummaries.find((p) => p.id === selectedProjectId);
 
-  const handleCreate = (e) => {
-    e.preventDefault();
-    if (!name.trim()) return;
-    onAddProject({
-      id: generateId('proj'),
-      name: name.trim(),
-      budget: Number(budget) || 0,
-      description: description.trim(),
-      icon,
-      color,
-      createdAt: new Date().toISOString(),
-    });
+  const openCreateModal = () => {
+    setEditingProject(null);
     setName('');
     setBudget('');
     setDescription('');
+    setIcon('home');
+    setColor('teal');
+    setShowCreate(true);
+  };
+
+  const openEditModal = (proj) => {
+    setEditingProject(proj);
+    setName(proj.name || '');
+    setBudget(proj.budget ? String(proj.budget) : '');
+    setDescription(proj.description || '');
+    setIcon(proj.icon || 'home');
+    setColor(proj.color || 'teal');
+    setShowCreate(true);
+  };
+
+  const closeModal = () => {
     setShowCreate(false);
+    setEditingProject(null);
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!name.trim()) return;
+    if (editingProject) {
+      onUpdateProject?.({
+        id: editingProject.id,
+        name: name.trim(),
+        budget: Number(budget) || 0,
+        description: description.trim(),
+        icon,
+        color,
+      });
+    } else {
+      onAddProject({
+        id: generateId('proj'),
+        name: name.trim(),
+        budget: Number(budget) || 0,
+        description: description.trim(),
+        icon,
+        color,
+        createdAt: new Date().toISOString(),
+      });
+    }
+    setName('');
+    setBudget('');
+    setDescription('');
+    closeModal();
+  };
+
+  const renderProjectModal = () => {
+    if (!showCreate) return null;
+    return (
+      <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-[2px]">
+        <div className="w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 space-y-4">
+          <div className="flex items-center justify-between">
+            <h3 className="text-lg font-bold text-slate-900">
+              {editingProject ? 'কার্ড এডিট করুন' : 'নতুন কাজের কার্ড তৈরি করুন'}
+            </h3>
+            <button
+              onClick={closeModal}
+              className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-600"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+
+          <form onSubmit={handleSubmit} className="space-y-3.5">
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">কার্ডের নাম</label>
+              <input
+                type="text"
+                required
+                placeholder="যেমন: ল্যাপটপ কেনা, গ্রামের জমি"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                autoFocus
+                className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">
+                আনুমানিক বাজেট (ঐচ্ছিক, ৳)
+              </label>
+              <input
+                type="number"
+                placeholder="যেমন: 50000"
+                value={budget}
+                onChange={(e) => setBudget(e.target.value)}
+                className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">ছোট বিবরণ (ঐচ্ছিক)</label>
+              <input
+                type="text"
+                placeholder="কিসের জন্য এই হিসাব"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 mb-1.5">আইকন বেছে নিন</label>
+              <div className="grid grid-cols-6 gap-2">
+                {PROJECT_ICONS.map((ic) => (
+                  <button
+                    key={ic.id}
+                    type="button"
+                    onClick={() => setIcon(ic.id)}
+                    className={`py-2.5 rounded-xl border flex flex-col items-center justify-center transition ${
+                      icon === ic.id
+                        ? 'bg-teal-600 text-white border-teal-600'
+                        : 'bg-slate-50 text-slate-600 border-slate-200'
+                    }`}
+                  >
+                    <ProjectIcon icon={ic.id} className="w-4 h-4" />
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 mb-1.5">রঙ</label>
+              <div className="flex gap-2">
+                {PROJECT_COLORS.map((c) => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    onClick={() => setColor(c.id)}
+                    className={`h-8 flex-1 rounded-xl bg-gradient-to-br ${c.gradient} transition ${
+                      color === c.id ? 'ring-2 ring-offset-2 ring-slate-900' : 'opacity-70'
+                    }`}
+                  />
+                ))}
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              className="w-full py-3 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm"
+            >
+              {editingProject ? 'পরিবর্তন সেভ করুন' : 'কার্ড তৈরি করুন'}
+            </button>
+          </form>
+        </div>
+      </div>
+    );
   };
 
   // Detailed Project Card View
@@ -69,18 +210,27 @@ export function ProjectsView({
                 )}
               </div>
             </div>
-            <button
-              onClick={() => {
-                if (confirm(`"${selectedProject.name}" কার্ডটি মুছে ফেলবেন? (লেনদেনগুলো থেকে যাবে)`)) {
-                  onDeleteProject(selectedProject.id);
-                  onSelectProject(null);
-                }
-              }}
-              className="p-2 rounded-xl bg-white/15 hover:bg-white/25"
-              title="কার্ড মুছুন"
-            >
-              <Trash2 className="w-4 h-4" />
-            </button>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                onClick={() => openEditModal(selectedProject)}
+                className="p-2 rounded-xl bg-white/15 hover:bg-white/25 transition"
+                title="কার্ডের নাম ও তথ্য এডিট করুন"
+              >
+                <Pencil className="w-4 h-4" />
+              </button>
+              <button
+                onClick={() => {
+                  if (confirm(`"${selectedProject.name}" কার্ডটি মুছে ফেলবেন? (লেনদেনগুলো থেকে যাবে)`)) {
+                    onDeleteProject(selectedProject.id);
+                    onSelectProject(null);
+                  }
+                }}
+                className="p-2 rounded-xl bg-white/15 hover:bg-white/25 transition"
+                title="কার্ড মুছুন"
+              >
+                <Trash2 className="w-4 h-4" />
+              </button>
+            </div>
           </div>
 
           <div className="grid grid-cols-3 gap-2 mt-5">
@@ -185,6 +335,7 @@ export function ProjectsView({
           )}
         </div>
         </div>
+        {renderProjectModal()}
       </div>
     );
   }
@@ -198,7 +349,7 @@ export function ProjectsView({
           <p className="text-xs text-slate-500">বাড়ি, বাইক, মোবাইল বা যেকোনো কাজের আলাদা হিসাব</p>
         </div>
         <button
-          onClick={() => setShowCreate(true)}
+          onClick={openCreateModal}
           className="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold flex items-center gap-1 shadow-sm"
         >
           <Plus className="w-4 h-4" /> নতুন কার্ড
@@ -266,103 +417,8 @@ export function ProjectsView({
         })}
       </div>
 
-      {/* Create Project Modal */}
-      {showCreate && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-[2px]">
-          <div className="w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold text-slate-900">নতুন কাজের কার্ড তৈরি করুন</h3>
-              <button
-                onClick={() => setShowCreate(false)}
-                className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-600"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <form onSubmit={handleCreate} className="space-y-3.5">
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">কার্ডের নাম</label>
-                <input
-                  type="text"
-                  required
-                  placeholder="যেমন: ল্যাপটপ কেনা, গ্রামের জমি"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">
-                  আনুমানিক বাজেট (ঐচ্ছিক, ৳)
-                </label>
-                <input
-                  type="number"
-                  placeholder="যেমন: 50000"
-                  value={budget}
-                  onChange={(e) => setBudget(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">ছোট বিবরণ (ঐচ্ছিক)</label>
-                <input
-                  type="text"
-                  placeholder="কিসের জন্য এই হিসাব"
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1.5">আইকন বেছে নিন</label>
-                <div className="grid grid-cols-6 gap-2">
-                  {PROJECT_ICONS.map((ic) => (
-                    <button
-                      key={ic.id}
-                      type="button"
-                      onClick={() => setIcon(ic.id)}
-                      className={`py-2.5 rounded-xl border flex flex-col items-center justify-center transition ${
-                        icon === ic.id
-                          ? 'bg-teal-600 text-white border-teal-600'
-                          : 'bg-slate-50 text-slate-600 border-slate-200'
-                      }`}
-                    >
-                      <ProjectIcon icon={ic.id} className="w-4 h-4" />
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1.5">রঙ</label>
-                <div className="flex gap-2">
-                  {PROJECT_COLORS.map((c) => (
-                    <button
-                      key={c.id}
-                      type="button"
-                      onClick={() => setColor(c.id)}
-                      className={`h-8 flex-1 rounded-xl bg-gradient-to-br ${c.gradient} transition ${
-                        color === c.id ? 'ring-2 ring-offset-2 ring-slate-900' : 'opacity-70'
-                      }`}
-                    />
-                  ))}
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                className="w-full py-3 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm"
-              >
-                কার্ড তৈরি করুন
-              </button>
-            </form>
-          </div>
-        </div>
-      )}
+      {/* Create / Edit Project Modal */}
+      {renderProjectModal()}
     </div>
   );
 }
