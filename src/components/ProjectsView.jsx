@@ -101,7 +101,7 @@ export function ProjectsView({
               <input
                 type="text"
                 required
-                placeholder="যেমন: ল্যাপটপ কেনা, গ্রামের জমি"
+                placeholder="কার্ডের নাম"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 autoFocus
@@ -115,7 +115,7 @@ export function ProjectsView({
               </label>
               <input
                 type="number"
-                placeholder="যেমন: 50000"
+                placeholder="0"
                 value={budget}
                 onChange={(e) => setBudget(e.target.value)}
                 className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500"

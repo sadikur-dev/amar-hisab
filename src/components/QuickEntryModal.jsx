@@ -248,7 +248,7 @@ export function QuickEntryModal({
             </label>
             <textarea
               rows={2}
-              placeholder="যেমন: রড ও সিমেন্ট কেনার জন্য পাঠানো..."
+              placeholder="নোট লিখুন..."
               value={note}
               onChange={(e) => setNote(e.target.value)}
               className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white resize-none"

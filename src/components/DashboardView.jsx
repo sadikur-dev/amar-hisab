@@ -141,7 +141,7 @@ export function DashboardView({
               <HeartHandshake className="w-5 h-5 lg:w-6 lg:h-6" />
             </div>
             <div className="min-w-0">
-              <p className="text-[11px] lg:text-xs text-slate-500 font-medium">দায়িত্ব (আম্মু/পরিবার)</p>
+              <p className="text-[11px] lg:text-xs text-slate-500 font-medium">দায়িত্ব (পরিবার)</p>
               <p className="text-base lg:text-2xl font-extrabold text-slate-900 tabular-nums truncate">
                 {formatBDT(stats.totalResponsibility)}
               </p>

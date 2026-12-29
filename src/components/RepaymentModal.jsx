@@ -146,7 +146,7 @@ export function RepaymentModal({ personLedger, projects, onClose, onSave }) {
                 setAmount(e.target.value);
                 setError('');
               }}
-              placeholder="যেমন: 2000"
+              placeholder="0"
               className="w-full px-4 py-3 text-xl font-bold bg-slate-50 border border-slate-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white"
             />
           </div>
@@ -208,7 +208,7 @@ export function RepaymentModal({ personLedger, projects, onClose, onSave }) {
             </label>
             <input
               type="text"
-              placeholder="যেমন: বিকাশে পাঠানো / ২য় কিস্তি"
+              placeholder="নোট লিখুন..."
               value={note}
               onChange={(e) => setNote(e.target.value)}
               className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500"
