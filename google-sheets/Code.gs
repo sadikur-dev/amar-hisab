@@ -14,6 +14,26 @@
 const TX_SHEET = 'Transactions';
 const PROJ_SHEET = 'Projects';
 
+/**
+ * Optional PIN protection (Recommended if your GitHub repo is public).
+ * Set your PIN in Apps Script -> Project Settings -> Script Properties:
+ *   Key: SYNC_PIN   Value: <your-pin>
+ * Or replace '' below directly inside your private Google Apps Script editor.
+ */
+const DEFAULT_SYNC_PIN = '';
+
+function getExpectedPin() {
+  const propPin = PropertiesService.getScriptProperties().getProperty('SYNC_PIN');
+  if (propPin && propPin.trim()) return propPin.trim();
+  return String(DEFAULT_SYNC_PIN || '').trim();
+}
+
+function isAuthorized(providedPin) {
+  const expected = getExpectedPin();
+  if (!expected) return true; // If no PIN is configured, keep open (legacy mode)
+  return String(providedPin || '').trim() === expected;
+}
+
 const TX_HEADERS = [
   'id',
   'date',
@@ -93,6 +113,10 @@ function jsonResponse(data) {
 
 function doGet(e) {
   try {
+    const providedPin = e && e.parameter ? e.parameter.pin : '';
+    if (!isAuthorized(providedPin)) {
+      return jsonResponse({ ok: false, error: 'ভুল পিন! সেটিংসে সঠিক Sync PIN দিন।' });
+    }
     const txSheet = getOrCreateSheet(TX_SHEET, TX_HEADERS);
     const projSheet = getOrCreateSheet(PROJ_SHEET, PROJ_HEADERS);
     return jsonResponse({
@@ -109,6 +133,9 @@ function doGet(e) {
 function doPost(e) {
   try {
     const body = JSON.parse(e.postData.contents || '{}');
+    if (!isAuthorized(body.pin)) {
+      return jsonResponse({ ok: false, error: 'ভুল পিন! সেটিংসে সঠিক Sync PIN দিন।' });
+    }
     const txSheet = getOrCreateSheet(TX_SHEET, TX_HEADERS);
     const projSheet = getOrCreateSheet(PROJ_SHEET, PROJ_HEADERS);
 

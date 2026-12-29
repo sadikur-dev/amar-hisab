@@ -48,6 +48,7 @@ export default function App() {
   const [transactions, setTransactions] = useState(initial.transactions);
   const [projects, setProjects] = useState(initial.projects);
   const [sheetsUrl, setSheetsUrl] = useState(initial.sheetsUrl);
+  const [syncPin, setSyncPin] = useState(initial.syncPin);
   const [lastSync, setLastSync] = useState(initial.lastSync);
   const [autoSync, setAutoSync] = useState(initial.autoSync);
   const [pendingSync, setPendingSync] = useState(initial.pendingSync);
@@ -89,9 +90,11 @@ export default function App() {
       nextTx = transactions,
       nextProj = projects,
       silent = false,
-      reason = ''
+      reason = '',
+      pinOverride
     ) => {
       const targetUrl = (urlOverride !== undefined ? urlOverride : sheetsUrl).trim();
+      const targetPin = (pinOverride !== undefined ? pinOverride : syncPin).trim();
       if (!targetUrl) {
         if (!silent) {
           setSyncStatus('error');
@@ -116,7 +119,7 @@ export default function App() {
       setSyncStatus('syncing');
       if (!silent) setSyncMessage('Google Sheet-এ সিঙ্ক হচ্ছে...');
       try {
-        const res = await pushToGoogleSheets(targetUrl, nextTx, nextProj);
+        const res = await pushToGoogleSheets(targetUrl, nextTx, nextProj, targetPin);
         const ts = res.syncedAt || new Date().toISOString();
         setLastSync(ts);
         markPendingSync(false);
@@ -140,7 +143,7 @@ export default function App() {
         syncingRef.current = false;
       }
     },
-    [sheetsUrl, transactions, projects, showToast, markPendingSync]
+    [sheetsUrl, syncPin, transactions, projects, showToast, markPendingSync]
   );
 
   // Automatic offline -> online sync listener
@@ -177,8 +180,9 @@ export default function App() {
   }, [pendingSync, sheetsUrl, autoSync, transactions, projects, runPushSync]);
 
   const runPullSync = useCallback(
-    async (urlOverride, silent = false) => {
+    async (urlOverride, silent = false, pinOverride) => {
       const targetUrl = (urlOverride !== undefined ? urlOverride : sheetsUrl).trim();
+      const targetPin = (pinOverride !== undefined ? pinOverride : syncPin).trim();
       if (!targetUrl) {
         if (!silent) {
           setSyncStatus('error');
@@ -191,7 +195,7 @@ export default function App() {
       setSyncStatus('syncing');
       if (!silent) setSyncMessage('Google Sheet থেকে ডেটা আনা হচ্ছে...');
       try {
-        const res = await pullFromGoogleSheets(targetUrl);
+        const res = await pullFromGoogleSheets(targetUrl, targetPin);
         if (Array.isArray(res.transactions)) {
           if (!silent || res.transactions.length > 0) {
             setTransactions(res.transactions);
@@ -216,7 +220,7 @@ export default function App() {
         syncingRef.current = false;
       }
     },
-    [sheetsUrl, showToast]
+    [sheetsUrl, syncPin, showToast]
   );
 
   // Smart sync: push if local unsynced changes exist, otherwise pull latest from Sheet
@@ -268,6 +272,7 @@ export default function App() {
 
   const handleSaveSheetsSettings = (patch) => {
     if (patch.sheetsUrl !== undefined) setSheetsUrl(patch.sheetsUrl);
+    if (patch.syncPin !== undefined) setSyncPin(patch.syncPin);
     if (patch.autoSync !== undefined) setAutoSync(patch.autoSync);
     saveSyncSettings(patch);
     showToast('সেটিংস সেভ হয়েছে');
@@ -629,6 +634,7 @@ export default function App() {
         {tab === 'settings' && (
           <SettingsView
             sheetsUrl={sheetsUrl}
+            syncPin={syncPin}
             lastSync={lastSync}
             autoSync={autoSync}
             syncStatus={syncStatus}
@@ -636,8 +642,8 @@ export default function App() {
             transactions={transactions}
             projects={projects}
             onSaveSheetsSettings={handleSaveSheetsSettings}
-            onPushToSheets={(url) => runPushSync(url)}
-            onPullFromSheets={(url) => runPullSync(url)}
+            onPushToSheets={(url, pin) => runPushSync(url, transactions, projects, false, '', pin)}
+            onPullFromSheets={(url, pin) => runPullSync(url, false, pin)}
             onImportJSON={handleImportJSON}
             onResetSampleData={() => {
               setTransactions(DEFAULT_TRANSACTIONS);

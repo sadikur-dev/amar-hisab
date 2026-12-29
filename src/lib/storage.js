@@ -4,6 +4,7 @@ const STORAGE_KEYS = {
   transactions: 'amar_hisab_transactions_v1',
   projects: 'amar_hisab_projects_v1',
   sheetsUrl: 'amar_hisab_sheets_url_v1',
+  syncPin: 'amar_hisab_sync_pin_v1',
   lastSync: 'amar_hisab_last_sync_v1',
   autoSync: 'amar_hisab_auto_sync_v1',
   pendingSync: 'amar_hisab_pending_sync_v1',
@@ -19,6 +20,7 @@ export function loadLocalState() {
       transactions: Array.isArray(transactions) ? transactions : DEFAULT_TRANSACTIONS,
       projects: Array.isArray(projects) ? projects : DEFAULT_PROJECTS,
       sheetsUrl: localStorage.getItem(STORAGE_KEYS.sheetsUrl) || '',
+      syncPin: localStorage.getItem(STORAGE_KEYS.syncPin) || '',
       lastSync: localStorage.getItem(STORAGE_KEYS.lastSync) || '',
       autoSync: localStorage.getItem(STORAGE_KEYS.autoSync) !== 'false',
       pendingSync: localStorage.getItem(STORAGE_KEYS.pendingSync) === 'true',
@@ -28,6 +30,7 @@ export function loadLocalState() {
       transactions: DEFAULT_TRANSACTIONS,
       projects: DEFAULT_PROJECTS,
       sheetsUrl: '',
+      syncPin: '',
       lastSync: '',
       autoSync: true,
       pendingSync: false,
@@ -43,8 +46,9 @@ export function saveProjects(projects) {
   localStorage.setItem(STORAGE_KEYS.projects, JSON.stringify(projects));
 }
 
-export function saveSyncSettings({ sheetsUrl, lastSync, autoSync, pendingSync }) {
+export function saveSyncSettings({ sheetsUrl, syncPin, lastSync, autoSync, pendingSync }) {
   if (sheetsUrl !== undefined) localStorage.setItem(STORAGE_KEYS.sheetsUrl, sheetsUrl);
+  if (syncPin !== undefined) localStorage.setItem(STORAGE_KEYS.syncPin, syncPin);
   if (lastSync !== undefined) localStorage.setItem(STORAGE_KEYS.lastSync, lastSync);
   if (autoSync !== undefined) localStorage.setItem(STORAGE_KEYS.autoSync, String(autoSync));
   if (pendingSync !== undefined) localStorage.setItem(STORAGE_KEYS.pendingSync, String(pendingSync));
@@ -54,7 +58,7 @@ export function saveSyncSettings({ sheetsUrl, lastSync, autoSync, pendingSync })
  * Push full snapshot to Google Sheets via Apps Script Web App.
  * Uses text/plain content-type to avoid CORS preflight failures.
  */
-export async function pushToGoogleSheets(url, transactions, projects) {
+export async function pushToGoogleSheets(url, transactions, projects, pin = '') {
   if (!url || !url.trim()) {
     throw new Error('Google Apps Script Web App URL দিন।');
   }
@@ -64,6 +68,7 @@ export async function pushToGoogleSheets(url, transactions, projects) {
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body: JSON.stringify({
       action: 'sync',
+      pin: String(pin || '').trim(),
       transactions,
       projects,
     }),
@@ -81,12 +86,13 @@ export async function pushToGoogleSheets(url, transactions, projects) {
 /**
  * Pull latest snapshot from Google Sheets.
  */
-export async function pullFromGoogleSheets(url) {
+export async function pullFromGoogleSheets(url, pin = '') {
   if (!url || !url.trim()) {
     throw new Error('Google Apps Script Web App URL দিন।');
   }
   const cleanUrl = url.trim();
-  const res = await fetch(`${cleanUrl}?action=pull&t=${Date.now()}`);
+  const pinParam = pin ? `&pin=${encodeURIComponent(String(pin).trim())}` : '';
+  const res = await fetch(`${cleanUrl}?action=pull${pinParam}&t=${Date.now()}`);
   if (!res.ok) {
     throw new Error(`HTTP ${res.status}: Google Sheet থেকে ডেটা আনা যায়নি।`);
   }

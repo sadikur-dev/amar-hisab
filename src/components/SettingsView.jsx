@@ -11,6 +11,9 @@ import {
   AlertCircle,
   Loader2,
   Smartphone,
+  Lock,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 import {
   exportTransactionsToCSV,
@@ -19,6 +22,7 @@ import {
 
 export function SettingsView({
   sheetsUrl,
+  syncPin = '',
   lastSync,
   autoSync,
   syncStatus,
@@ -33,10 +37,12 @@ export function SettingsView({
   onClearAllData,
 }) {
   const [urlInput, setUrlInput] = useState(sheetsUrl || '');
+  const [pinInput, setPinInput] = useState(syncPin || '');
+  const [showPin, setShowPin] = useState(false);
   const fileRef = useRef(null);
 
   const handleSaveUrl = () => {
-    onSaveSheetsSettings({ sheetsUrl: urlInput.trim() });
+    onSaveSheetsSettings({ sheetsUrl: urlInput.trim(), syncPin: pinInput.trim() });
   };
 
   const handleFileImport = (e) => {
@@ -96,6 +102,34 @@ export function SettingsView({
           </div>
         </div>
 
+        <div>
+          <label className="flex items-center gap-1 text-xs font-semibold text-slate-600 mb-1.5">
+            <Lock className="w-3.5 h-3.5 text-teal-600" />
+            Sync PIN (নিরাপত্তা পিন — ঐচ্ছিক)
+          </label>
+          <div className="relative">
+            <input
+              type={showPin ? 'text' : 'password'}
+              inputMode="numeric"
+              placeholder="Google Apps Script-এ সেট করা পিন"
+              value={pinInput}
+              onChange={(e) => setPinInput(e.target.value)}
+              className="w-full pl-3.5 pr-10 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPin((v) => !v)}
+              title={showPin ? 'পিন লুকান' : 'পিন দেখুন'}
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+            >
+              {showPin ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+            </button>
+          </div>
+          <p className="text-[11px] text-slate-500 mt-1">
+            Apps Script-এর <b>Script Properties → SYNC_PIN</b>-এ যে পিন দেবেন, এখানেও ঠিক সেটিই দিয়ে <b>সেভ</b> করুন।
+          </p>
+        </div>
+
         <label className="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100 cursor-pointer">
           <div>
             <p className="text-xs font-semibold text-slate-800">অটো সিঙ্ক</p>
@@ -111,7 +145,7 @@ export function SettingsView({
 
         <div className="grid grid-cols-2 gap-2.5">
           <button
-            onClick={() => onPushToSheets(urlInput.trim() || sheetsUrl)}
+            onClick={() => onPushToSheets(urlInput.trim() || sheetsUrl, pinInput.trim())}
             disabled={syncStatus === 'syncing'}
             className="py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 disabled:opacity-60 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition"
           >
@@ -123,7 +157,7 @@ export function SettingsView({
             Sheet-এ পাঠান
           </button>
           <button
-            onClick={() => onPullFromSheets(urlInput.trim() || sheetsUrl)}
+            onClick={() => onPullFromSheets(urlInput.trim() || sheetsUrl, pinInput.trim())}
             disabled={syncStatus === 'syncing'}
             className="py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition"
           >
