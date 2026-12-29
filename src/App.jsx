@@ -16,6 +16,7 @@ import {
   DEFAULT_TRANSACTIONS,
 } from './lib/types';
 import {
+  DEFAULT_SHEETS_URL,
   loadLocalState,
   saveTransactions,
   saveProjects,
@@ -270,11 +271,19 @@ export default function App() {
   }, [sheetsUrl, autoSync, runSmartSync]);
 
   const handleSaveSheetsSettings = (patch) => {
-    if (patch.sheetsUrl !== undefined) setSheetsUrl(patch.sheetsUrl);
-    if (patch.syncPin !== undefined) setSyncPin(patch.syncPin);
+    const nextUrl =
+      patch.sheetsUrl !== undefined
+        ? String(patch.sheetsUrl || '').trim() || DEFAULT_SHEETS_URL
+        : sheetsUrl;
+    const nextPin = patch.syncPin !== undefined ? String(patch.syncPin || '').trim() : syncPin;
+    if (patch.sheetsUrl !== undefined) setSheetsUrl(nextUrl);
+    if (patch.syncPin !== undefined) setSyncPin(nextPin);
     if (patch.autoSync !== undefined) setAutoSync(patch.autoSync);
-    saveSyncSettings(patch);
+    saveSyncSettings({ ...patch, ...(patch.sheetsUrl !== undefined ? { sheetsUrl: nextUrl } : {}) });
     showToast('সেটিংস সেভ হয়েছে');
+    if (patch.sheetsUrl !== undefined || patch.syncPin !== undefined) {
+      if (isOnline) runPullSync(nextUrl, false, nextPin);
+    }
   };
 
   const handleAddTransaction = (tx) => {

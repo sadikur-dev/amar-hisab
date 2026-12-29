@@ -1,4 +1,5 @@
-import { DEFAULT_PROJECTS, DEFAULT_TRANSACTIONS } from './types';
+export const DEFAULT_SHEETS_URL =
+  'https://script.google.com/macros/s/AKfycbxW2lrpa--PvFwx4jZq_zucx5XMV3sdK9FX8SihiAwv1iWtDdUTkryP_ytJOT0wbUOp/exec';
 
 const STORAGE_KEYS = {
   transactions: 'amar_hisab_transactions_v1',
@@ -14,12 +15,13 @@ export function loadLocalState() {
   try {
     const rawTx = localStorage.getItem(STORAGE_KEYS.transactions);
     const rawProj = localStorage.getItem(STORAGE_KEYS.projects);
-    const transactions = rawTx ? JSON.parse(rawTx) : DEFAULT_TRANSACTIONS;
-    const projects = rawProj ? JSON.parse(rawProj) : DEFAULT_PROJECTS;
+    const transactions = rawTx ? JSON.parse(rawTx) : [];
+    const projects = rawProj ? JSON.parse(rawProj) : [];
+    const storedUrl = (localStorage.getItem(STORAGE_KEYS.sheetsUrl) || '').trim();
     return {
-      transactions: Array.isArray(transactions) ? transactions : DEFAULT_TRANSACTIONS,
-      projects: Array.isArray(projects) ? projects : DEFAULT_PROJECTS,
-      sheetsUrl: localStorage.getItem(STORAGE_KEYS.sheetsUrl) || '',
+      transactions: Array.isArray(transactions) ? transactions : [],
+      projects: Array.isArray(projects) ? projects : [],
+      sheetsUrl: storedUrl || DEFAULT_SHEETS_URL,
       syncPin: localStorage.getItem(STORAGE_KEYS.syncPin) || '',
       lastSync: localStorage.getItem(STORAGE_KEYS.lastSync) || '',
       autoSync: localStorage.getItem(STORAGE_KEYS.autoSync) !== 'false',
@@ -27,9 +29,9 @@ export function loadLocalState() {
     };
   } catch {
     return {
-      transactions: DEFAULT_TRANSACTIONS,
-      projects: DEFAULT_PROJECTS,
-      sheetsUrl: '',
+      transactions: [],
+      projects: [],
+      sheetsUrl: DEFAULT_SHEETS_URL,
       syncPin: '',
       lastSync: '',
       autoSync: true,
@@ -47,7 +49,10 @@ export function saveProjects(projects) {
 }
 
 export function saveSyncSettings({ sheetsUrl, syncPin, lastSync, autoSync, pendingSync }) {
-  if (sheetsUrl !== undefined) localStorage.setItem(STORAGE_KEYS.sheetsUrl, sheetsUrl);
+  if (sheetsUrl !== undefined) {
+    const finalUrl = String(sheetsUrl || '').trim() || DEFAULT_SHEETS_URL;
+    localStorage.setItem(STORAGE_KEYS.sheetsUrl, finalUrl);
+  }
   if (syncPin !== undefined) localStorage.setItem(STORAGE_KEYS.syncPin, syncPin);
   if (lastSync !== undefined) localStorage.setItem(STORAGE_KEYS.lastSync, lastSync);
   if (autoSync !== undefined) localStorage.setItem(STORAGE_KEYS.autoSync, String(autoSync));

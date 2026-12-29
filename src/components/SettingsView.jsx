@@ -16,6 +16,7 @@ import {
   EyeOff,
 } from 'lucide-react';
 import {
+  DEFAULT_SHEETS_URL,
   exportTransactionsToCSV,
   exportFullBackupJSON,
 } from '../lib/storage';
@@ -36,13 +37,15 @@ export function SettingsView({
   onResetSampleData,
   onClearAllData,
 }) {
-  const [urlInput, setUrlInput] = useState(sheetsUrl || '');
+  const [urlInput, setUrlInput] = useState(sheetsUrl || DEFAULT_SHEETS_URL);
   const [pinInput, setPinInput] = useState(syncPin || '');
   const [showPin, setShowPin] = useState(false);
   const fileRef = useRef(null);
 
   const handleSaveUrl = () => {
-    onSaveSheetsSettings({ sheetsUrl: urlInput.trim(), syncPin: pinInput.trim() });
+    const finalUrl = urlInput.trim() || DEFAULT_SHEETS_URL;
+    setUrlInput(finalUrl);
+    onSaveSheetsSettings({ sheetsUrl: finalUrl, syncPin: pinInput.trim() });
   };
 
   const handleFileImport = (e) => {
@@ -88,7 +91,7 @@ export function SettingsView({
           <div className="flex gap-2">
             <input
               type="url"
-              placeholder="https://script.google.com/macros/s/.../exec"
+              placeholder={DEFAULT_SHEETS_URL}
               value={urlInput}
               onChange={(e) => setUrlInput(e.target.value)}
               className="flex-1 min-w-0 px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500"
@@ -100,6 +103,9 @@ export function SettingsView({
               সেভ
             </button>
           </div>
+          <p className="text-[11px] text-slate-500 mt-1">
+            ফাঁকা রেখে সেভ করলে ডিফল্ট Google Sheet URL অটো বসে যাবে।
+          </p>
         </div>
 
         <div>
