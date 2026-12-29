@@ -23,7 +23,7 @@ export function TransactionRow({ tx, projectName, onDelete, showPerson = true })
               {showPerson ? tx.person : isGive ? 'আমি দিয়েছি' : 'আমি পেয়েছি'}
               {tx.isRepayment && (
                 <span className="ml-1.5 inline-flex items-center gap-0.5 text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100 align-middle">
-                  <RefreshCw className="w-2.5 h-2.5" /> পরিশোধ
+                  <RefreshCw className="w-2.5 h-2.5" /> {isGive ? 'পরিশোধ' : 'ফেরত'}
                 </span>
               )}
             </p>
@@ -48,9 +48,11 @@ export function TransactionRow({ tx, projectName, onDelete, showPerson = true })
             <span className={`text-[11px] font-medium px-2 py-0.5 rounded-full border ${cat.color}`}>
               {cat.label}
             </span>
-            <span className="text-[11px] text-slate-400">
-              {isGive ? 'দিলাম' : 'নিলাম'}
-            </span>
+            {showPerson && (
+              <span className="text-[11px] text-slate-400">
+                {isGive ? 'দিয়েছি' : 'পেয়েছি'}
+              </span>
+            )}
             {projectName && (
               <span className="inline-flex items-center gap-1 text-[11px] font-medium text-teal-700 bg-teal-50 border border-teal-100 px-2 py-0.5 rounded-full">
                 <FolderKanban className="w-3 h-3" />

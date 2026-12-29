@@ -190,7 +190,7 @@ export function ProjectsView({
     <div className="space-y-4 pb-4">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-lg font-bold text-slate-900">কাজের কার্ড (Projects)</h2>
+          <h2 className="text-lg font-bold text-slate-900">কাজের কার্ড</h2>
           <p className="text-xs text-slate-500">বাড়ি, বাইক, মোবাইল বা যেকোনো কাজের আলাদা হিসাব</p>
         </div>
         <button

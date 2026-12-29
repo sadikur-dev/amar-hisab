@@ -32,7 +32,7 @@ export function HistoryView({ transactions, projectMap, onDeleteTx }) {
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="নাম, নোট, তারিখ বা প্রজেক্ট খুঁজুন..."
+          placeholder="নাম, নোট, তারিখ বা কার্ড খুঁজুন..."
           className="w-full pl-10 pr-4 py-2.5 text-sm bg-white border border-slate-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-teal-500"
         />
       </div>

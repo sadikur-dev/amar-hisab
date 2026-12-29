@@ -95,7 +95,7 @@ export default function App() {
       if (!targetUrl) {
         if (!silent) {
           setSyncStatus('error');
-          setSyncMessage('আগে Google Apps Script URL দিয়ে সেভ করুন।');
+          setSyncMessage('আগে Google Sheets-এর Web App URL সেভ করুন।');
         }
         return false;
       }
@@ -178,7 +178,7 @@ export default function App() {
       const targetUrl = (urlOverride !== undefined ? urlOverride : sheetsUrl).trim();
       if (!targetUrl) {
         setSyncStatus('error');
-        setSyncMessage('আগে Google Apps Script URL দিয়ে সেভ করুন।');
+        setSyncMessage('আগে Google Sheets-এর Web App URL সেভ করুন।');
         return;
       }
       setSyncStatus('syncing');

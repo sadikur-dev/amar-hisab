@@ -68,7 +68,7 @@ export function SettingsView({
             <Cloud className="w-6 h-6" />
           </div>
           <div>
-            <h2 className="text-base font-bold text-slate-900">Google Sheets ডাটাবেস সিঙ্ক</h2>
+            <h2 className="text-base font-bold text-slate-900">Google Sheets সিঙ্ক</h2>
             <p className="text-xs text-slate-500 mt-0.5">
               ফোন হারালেও বা অ্যাপ ডিলিট হলেও আপনার Google Sheet-এ সব হিসাব সুরক্ষিত থাকবে।
             </p>
@@ -98,7 +98,7 @@ export function SettingsView({
 
         <label className="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100 cursor-pointer">
           <div>
-            <p className="text-xs font-semibold text-slate-800">অটো সিঙ্ক (Auto Sync)</p>
+            <p className="text-xs font-semibold text-slate-800">অটো সিঙ্ক</p>
             <p className="text-[11px] text-slate-500">নতুন হিসাব যোগ করলেই অটো Google Sheet-এ সেভ হবে</p>
           </div>
           <input
@@ -178,7 +178,7 @@ export function SettingsView({
       <div className="bg-teal-50 rounded-2xl p-4 border border-teal-100 flex items-start gap-3">
         <Smartphone className="w-5 h-5 text-teal-700 shrink-0 mt-0.5" />
         <div className="text-xs text-teal-900 leading-relaxed">
-          <p className="font-bold">মোবাইলে App হিসেবে ইনস্টল করুন (PWA)</p>
+          <p className="font-bold">মোবাইলে অ্যাপ হিসেবে ইনস্টল করুন</p>
           <p className="mt-0.5 text-teal-800">
             Android Chrome-এ মেনু (⋮) → <b>Add to Home screen</b> দিন। iPhone Safari-তে Share →{' '}
             <b>Add to Home Screen</b> দিন।
@@ -225,7 +225,7 @@ export function SettingsView({
         <div className="grid grid-cols-2 gap-2.5">
           <button
             onClick={() => {
-              if (confirm('নমুনা (demo) ডেটা লোড করবেন? বর্তমান ডেটা রিপ্লেস হবে।')) {
+              if (confirm('ডেমো ডেটা লোড করবেন? বর্তমান ডেটা রিপ্লেস হবে।')) {
                 onResetSampleData();
               }
             }}

@@ -185,7 +185,7 @@ export function QuickEntryModal({
           {/* Category Select Buttons */}
           <div>
             <label className="block text-xs font-semibold text-slate-600 mb-1.5">
-              কোন হিসেবে? (Select Type)
+              লেনদেনের ধরন
             </label>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {CATEGORIES.map((cat) => {
@@ -214,8 +214,8 @@ export function QuickEntryModal({
             {category === 'loan' && (
               <p className="text-[11px] text-amber-700 bg-amber-50 border border-amber-100 rounded-xl px-3 py-1.5 mt-2">
                 {direction === 'give'
-                  ? 'এটি দেনা-পাওনায় "আমি পাবো" (সবুজ) হিসেবে যোগ হবে।'
-                  : 'এটি দেনা-পাওনায় "আমি দেবো" (লাল) হিসেবে যোগ হবে।'}
+                  ? 'এটি দেনা-পাওনায় "আমি পাবো" হিসেবে যোগ হবে।'
+                  : 'এটি দেনা-পাওনায় "আমি দেবো" হিসেবে যোগ হবে।'}
               </p>
             )}
           </div>
@@ -244,7 +244,7 @@ export function QuickEntryModal({
           <div>
             <label className="flex items-center gap-1 text-xs font-semibold text-slate-600 mb-1.5">
               <MessageSquare className="w-3.5 h-3.5 text-teal-600" />
-              মন্তব্য / ছোট নোট (কেন টাকা পাঠাচ্ছেন)
+              মন্তব্য / নোট ({direction === 'give' ? 'কেন দিচ্ছেন?' : 'কেন পাচ্ছেন?'})
             </label>
             <textarea
               rows={2}

@@ -49,8 +49,8 @@ export function DashboardView({
           {ledger.netPosition > 0
             ? 'সব মিলিয়ে আপনি অন্যদের থেকে বেশি পাবেন'
             : ledger.netPosition < 0
-            ? 'সব মিলিয়ে আপনার দেনা বেশি আছে'
-            : 'দেনা এবং পাওনা সমান আছে'}
+            ? 'সব মিলিয়ে আপনার দেনার পরিমাণ বেশি'
+            : 'আপনার দেনা-পাওনা এখন সমান'}
         </p>
 
         {/* Green / Red Summary Boxes */}
@@ -113,7 +113,7 @@ export function DashboardView({
       {/* Project Cards Preview */}
       <div>
         <div className="flex items-center justify-between mb-2.5">
-          <h3 className="text-sm font-bold text-slate-900">কাজের কার্ড (Projects)</h3>
+          <h3 className="text-sm font-bold text-slate-900">কাজের কার্ড</h3>
           <button
             onClick={() => onNavigate('projects')}
             className="text-xs font-semibold text-teal-700 flex items-center gap-0.5 hover:underline"

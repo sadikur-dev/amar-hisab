@@ -44,7 +44,7 @@ export function DenaPaonaView({
         >
           <div className="flex items-center gap-1.5 text-xs font-semibold opacity-90">
             <TrendingUp className="w-4 h-4" />
-            আমি পাবো (Green)
+            আমি পাবো
           </div>
           <p className="text-xl font-extrabold mt-1.5 tabular-nums">
             {formatBDT(ledger.totalReceivable)}
@@ -61,7 +61,7 @@ export function DenaPaonaView({
         >
           <div className="flex items-center gap-1.5 text-xs font-semibold opacity-90">
             <TrendingDown className="w-4 h-4" />
-            আমার দেনা (Red)
+            আমি দেবো
           </div>
           <p className="text-xl font-extrabold mt-1.5 tabular-nums">
             {formatBDT(ledger.totalPayable)}
@@ -79,7 +79,7 @@ export function DenaPaonaView({
         {[
           { id: 'active', label: `বাকি আছে (${activeCount})` },
           { id: 'receivable', label: 'আমি পাবো' },
-          { id: 'payable', label: 'কেউ পাবে (Red)' },
+          { id: 'payable', label: 'আমি দেবো' },
           { id: 'all', label: `সবাই (${ledger.people.length})` },
         ].map((tab) => (
           <button
@@ -158,7 +158,7 @@ export function DenaPaonaView({
                       )}
                       {iOweThem && (
                         <>
-                          <p className="text-[11px] font-semibold text-rose-600">পাবে (দেনা)</p>
+                          <p className="text-[11px] font-semibold text-rose-600">আমি দেবো</p>
                           <p className="text-base font-extrabold text-rose-600 tabular-nums">
                             {formatBDT(Math.abs(p.net))}
                           </p>
@@ -191,7 +191,7 @@ export function DenaPaonaView({
                       }`}
                     >
                       <RefreshCw className="w-3.5 h-3.5" />
-                      {theyOweMe ? 'ফেরত নিন (কিস্তি/পুরো)' : 'পরিশোধ করুন (কিস্তি/পুরো)'}
+                      {theyOweMe ? 'ফেরত নিন' : 'পরিশোধ করুন'}
                     </button>
                     <button
                       onClick={() => onQuickEntryForPerson(p.person)}
