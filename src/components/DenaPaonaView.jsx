@@ -97,7 +97,7 @@ export function DenaPaonaView({
       </div>
 
       {/* People Cards */}
-      <div className="space-y-3">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 lg:gap-4 lg:items-start">
         {filtered.length === 0 ? (
           <div className="bg-white rounded-2xl border border-dashed border-slate-200 p-8 text-center">
             <p className="text-sm text-slate-500">এই ক্যাটাগরিতে কোনো দেনা-পাওনা নেই।</p>

@@ -299,64 +299,182 @@ export default function App() {
   );
 
   const openEntry = (defaults = {}) => setEntryModal({ open: true, defaults });
+  const activeNav = NAV_ITEMS.find((item) => item.id === tab) || NAV_ITEMS[0];
+
+  const pageMeta = {
+    home: { title: 'ড্যাশবোর্ড', subtitle: 'আপনার দেনা-পাওনা ও কাজের সারসংক্ষেপ' },
+    'dena-paona': { title: 'দেনা-পাওনা', subtitle: 'ব্যক্তিভিত্তিক ধার, পাওনা ও পরিশোধের হিসাব' },
+    projects: { title: 'কাজের কার্ড', subtitle: 'বাড়ি, বাইক বা যেকোনো কাজের আলাদা বাজেট ও খরচ' },
+    history: { title: 'ইতিহাস', subtitle: 'সব লেনদেন খুঁজুন ও ফিল্টার করুন' },
+    settings: { title: 'সেটিংস', subtitle: 'Google Sheets সিঙ্ক ও ব্যাকআপ ম্যানেজমেন্ট' },
+  };
+  const currentMeta = pageMeta[tab] || pageMeta.home;
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
-      {/* Top App Bar */}
-      <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-100">
-        <div className="max-w-lg mx-auto px-4 h-14 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="Amar Hisab" className="w-8 h-8 rounded-xl shadow-xs" />
-            <div>
-              <h1 className="text-base font-extrabold text-slate-900 leading-tight">আমার হিসাব</h1>
-              <p className="text-[10px] text-slate-500 font-medium leading-none">
-                দেনা-পাওনা ও কাজের ডিজিটাল খাতা
+    <div className="min-h-screen bg-slate-50 flex flex-col lg:flex-row">
+      {/* Desktop Left Sidebar */}
+      <aside className="hidden lg:flex lg:flex-col lg:fixed lg:inset-y-0 lg:left-0 lg:w-64 bg-white border-r border-slate-200 z-40">
+        <div className="p-5 border-b border-slate-100">
+          <div className="flex items-center gap-3">
+            <img
+              src={`${import.meta.env.BASE_URL}icon.svg`}
+              alt="Amar Hisab"
+              className="w-10 h-10 rounded-xl shadow-xs shrink-0"
+            />
+            <div className="min-w-0">
+              <h1 className="text-lg font-extrabold text-slate-900 leading-tight truncate">
+                আমার হিসাব
+              </h1>
+              <p className="text-[11px] text-slate-500 font-medium leading-snug truncate">
+                ডিজিটাল খাতা
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            {!isOnline && (
-              <span
-                title="ইন্টারনেট নেই — ডেটা অ্যাপে সেভ হচ্ছে"
-                className="inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-bold"
-              >
-                <WifiOff className="w-3.5 h-3.5" /> অফলাইন
-              </span>
-            )}
-            {isOnline && pendingSync && sheetsUrl && (
+          <button
+            onClick={() => openEntry()}
+            className="mt-4 w-full py-2.5 px-4 rounded-xl bg-teal-600 hover:bg-teal-700 active:scale-[0.99] text-white text-sm font-bold flex items-center justify-center gap-2 shadow-sm transition"
+          >
+            <Plus className="w-4 h-4" /> নতুন এন্ট্রি
+          </button>
+        </div>
+
+        <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
+          {NAV_ITEMS.map((item) => {
+            const Icon = item.icon;
+            const active = tab === item.id;
+            return (
               <button
-                onClick={() => runPushSync()}
-                title="অপেক্ষমাণ ডেটা Sheet-এ পাঠান"
-                className="inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-bold hover:bg-amber-100"
+                key={item.id}
+                onClick={() => {
+                  setTab(item.id);
+                  if (item.id !== 'projects') setSelectedProjectId(null);
+                }}
+                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition ${
+                  active
+                    ? 'bg-teal-50 text-teal-800 font-bold shadow-2xs'
+                    : 'text-slate-600 font-medium hover:bg-slate-50 hover:text-slate-900'
+                }`}
               >
-                <CloudUpload className="w-3.5 h-3.5" /> সিঙ্ক বাকি
+                <Icon className={`w-5 h-5 shrink-0 ${active ? 'text-teal-700' : 'text-slate-400'}`} />
+                <span>{item.label}</span>
               </button>
-            )}
-            {sheetsUrl && isOnline && !pendingSync && (
+            );
+          })}
+        </nav>
+
+        <div className="p-4 border-t border-slate-100">
+          <div className="rounded-2xl bg-slate-50 border border-slate-200/70 p-3 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-semibold text-slate-600">
+                {!isOnline
+                  ? 'অফলাইন মোড'
+                  : sheetsUrl
+                  ? pendingSync
+                    ? 'সিঙ্ক বাকি আছে'
+                    : 'Google Sheet সংযুক্ত'
+                  : 'লোকাল মোড'}
+              </span>
+              <span
+                className={`w-2 h-2 rounded-full shrink-0 ${
+                  !isOnline || pendingSync
+                    ? 'bg-amber-500'
+                    : sheetsUrl
+                    ? 'bg-emerald-500'
+                    : 'bg-slate-400'
+                }`}
+              />
+            </div>
+            {sheetsUrl && isOnline && (
               <button
                 onClick={() => runPushSync()}
                 disabled={syncStatus === 'syncing'}
-                title="Google Sheet সিঙ্ক করুন"
-                className="p-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-700 transition"
+                className="w-full py-1.5 rounded-lg bg-white hover:bg-teal-50 border border-slate-200 text-teal-700 text-[11px] font-bold flex items-center justify-center gap-1.5 transition"
               >
                 <RefreshCw
-                  className={`w-4 h-4 ${syncStatus === 'syncing' ? 'animate-spin' : ''}`}
+                  className={`w-3.5 h-3.5 ${syncStatus === 'syncing' ? 'animate-spin' : ''}`}
                 />
+                {pendingSync ? 'এখনই সিঙ্ক করুন' : 'Sheet সিঙ্ক করুন'}
               </button>
             )}
-            <button
-              onClick={() => openEntry()}
-              className="px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold flex items-center gap-1 shadow-xs transition"
-            >
-              <Plus className="w-4 h-4" /> এন্ট্রি
-            </button>
           </div>
         </div>
-      </header>
+      </aside>
 
-      {/* Main Content */}
-      <main className="flex-1 w-full max-w-lg mx-auto px-4 pt-4 pb-24">
+      {/* Main Column */}
+      <div className="flex-1 flex flex-col min-w-0 lg:pl-64">
+        {/* Top App Bar (Mobile + Desktop) */}
+        <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-100">
+          <div className="max-w-lg lg:max-w-6xl mx-auto px-4 lg:px-8 h-14 lg:h-16 flex items-center justify-between gap-4">
+            {/* Mobile Brand */}
+            <div className="flex items-center gap-2.5 lg:hidden">
+              <img
+                src={`${import.meta.env.BASE_URL}icon.svg`}
+                alt="Amar Hisab"
+                className="w-8 h-8 rounded-xl shadow-xs"
+              />
+              <div>
+                <h1 className="text-base font-extrabold text-slate-900 leading-tight">আমার হিসাব</h1>
+                <p className="text-[10px] text-slate-500 font-medium leading-none">
+                  দেনা-পাওনা ও কাজের ডিজিটাল খাতা
+                </p>
+              </div>
+            </div>
+
+            {/* Desktop Page Heading */}
+            <div className="hidden lg:block min-w-0">
+              <h2 className="text-xl font-extrabold text-slate-900 leading-tight truncate">
+                {currentMeta.title}
+              </h2>
+              <p className="text-xs text-slate-500 font-medium truncate">
+                {currentMeta.subtitle}
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              {!isOnline && (
+                <span
+                  title="ইন্টারনেট নেই — ডেটা অ্যাপে সেভ হচ্ছে"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 text-[11px] font-bold"
+                >
+                  <WifiOff className="w-3.5 h-3.5" /> অফলাইন
+                </span>
+              )}
+              {isOnline && pendingSync && sheetsUrl && (
+                <button
+                  onClick={() => runPushSync()}
+                  title="অপেক্ষমাণ ডেটা Sheet-এ পাঠান"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 text-[11px] font-bold hover:bg-amber-100"
+                >
+                  <CloudUpload className="w-3.5 h-3.5" /> সিঙ্ক বাকি
+                </button>
+              )}
+              {sheetsUrl && isOnline && !pendingSync && (
+                <button
+                  onClick={() => runPushSync()}
+                  disabled={syncStatus === 'syncing'}
+                  title="Google Sheet সিঙ্ক করুন"
+                  className="p-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-700 transition"
+                >
+                  <RefreshCw
+                    className={`w-4 h-4 ${syncStatus === 'syncing' ? 'animate-spin' : ''}`}
+                  />
+                </button>
+              )}
+              <button
+                onClick={() => openEntry()}
+                className="px-3 lg:px-4 py-1.5 lg:py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs lg:text-sm font-bold flex items-center gap-1.5 shadow-xs transition"
+              >
+                <Plus className="w-4 h-4" />
+                <span className="lg:hidden">এন্ট্রি</span>
+                <span className="hidden lg:inline">নতুন এন্ট্রি</span>
+              </button>
+            </div>
+          </div>
+        </header>
+
+        {/* Main Content */}
+        <main className="flex-1 w-full max-w-lg lg:max-w-6xl mx-auto px-4 lg:px-8 pt-4 lg:pt-6 pb-24 lg:pb-10">
         {tab === 'home' && (
           <DashboardView
             ledger={ledger}
@@ -428,21 +546,22 @@ export default function App() {
             }}
           />
         )}
-      </main>
+        </main>
+      </div>
 
       {/* Floating Add Button (Mobile Thumb Friendly) */}
       {tab !== 'settings' && (
         <button
           onClick={() => openEntry()}
           aria-label="নতুন হিসাব যোগ করুন"
-          className="fixed bottom-[88px] right-4 sm:right-[calc(50%-224px)] z-30 w-14 h-14 rounded-full bg-teal-600 hover:bg-teal-700 active:scale-95 text-white shadow-xl shadow-teal-600/30 flex items-center justify-center transition"
+          className="lg:hidden fixed bottom-[88px] right-4 sm:right-[calc(50%-224px)] z-30 w-14 h-14 rounded-full bg-teal-600 hover:bg-teal-700 active:scale-95 text-white shadow-xl shadow-teal-600/30 flex items-center justify-center transition"
         >
           <Plus className="w-7 h-7" />
         </button>
       )}
 
-      {/* Bottom Navigation Bar */}
-      <nav className="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 safe-bottom">
+      {/* Bottom Navigation Bar (Mobile Only) */}
+      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 safe-bottom">
         <div className="max-w-lg mx-auto grid grid-cols-5 px-2 pt-2">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
@@ -476,7 +595,7 @@ export default function App() {
 
       {/* Toast */}
       {toast && (
-        <div className="fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-2 rounded-full shadow-lg">
+        <div className="fixed top-16 lg:top-20 left-1/2 lg:left-[calc(50%+8rem)] -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-2 rounded-full shadow-lg whitespace-nowrap">
           {toast}
         </div>
       )}

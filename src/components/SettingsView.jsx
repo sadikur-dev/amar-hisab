@@ -60,9 +60,9 @@ export function SettingsView({
   };
 
   return (
-    <div className="space-y-4 pb-4">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 lg:items-start pb-4">
       {/* Google Sheets Sync Card */}
-      <div className="bg-white rounded-3xl p-5 border border-slate-100 shadow-xs space-y-4">
+      <div className="lg:col-span-7 bg-white rounded-3xl p-5 lg:p-6 border border-slate-100 shadow-xs space-y-4">
         <div className="flex items-start gap-3">
           <div className="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
             <Cloud className="w-6 h-6" />
@@ -174,6 +174,8 @@ export function SettingsView({
         </details>
       </div>
 
+      {/* Right Column on Desktop */}
+      <div className="lg:col-span-5 space-y-4">
       {/* PWA Install Tip */}
       <div className="bg-teal-50 rounded-2xl p-4 border border-teal-100 flex items-start gap-3">
         <Smartphone className="w-5 h-5 text-teal-700 shrink-0 mt-0.5" />
@@ -244,6 +246,7 @@ export function SettingsView({
             <Trash2 className="w-3.5 h-3.5" /> সব মুছুন
           </button>
         </div>
+      </div>
       </div>
     </div>
   );

@@ -53,6 +53,8 @@ export function ProjectsView({
           <ArrowLeft className="w-4 h-4" /> সব কার্ডে ফিরে যান
         </button>
 
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 lg:items-start">
+          <div className="lg:col-span-5 space-y-4">
         {/* Project Hero */}
         <div className={`rounded-3xl bg-gradient-to-br ${colorCfg.gradient} p-5 text-white shadow-lg`}>
           <div className="flex items-start justify-between gap-2">
@@ -167,7 +169,8 @@ export function ProjectsView({
         )}
 
         {/* Transactions in this project */}
-        <div className="space-y-2.5">
+        </div>
+        <div className="lg:col-span-7 space-y-2.5">
           <h3 className="text-sm font-bold text-slate-900">
             এই কার্ডের সব এন্ট্রি ({selectedProject.txs.length})
           </h3>
@@ -180,6 +183,7 @@ export function ProjectsView({
               <TransactionRow key={tx.id} tx={tx} onDelete={onDeleteTx} />
             ))
           )}
+        </div>
         </div>
       </div>
     );
@@ -201,7 +205,7 @@ export function ProjectsView({
         </button>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 lg:gap-4">
         {projectSummaries.map((proj) => {
           const colorCfg = PROJECT_COLORS.find((c) => c.id === proj.color) || PROJECT_COLORS[0];
           return (
