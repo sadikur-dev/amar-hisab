@@ -52,11 +52,13 @@ export function DashboardView({
                 className={`inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1 rounded-full border transition cursor-pointer active:scale-95 ${
                   !isOnline
                     ? 'bg-amber-400/20 text-amber-100 border-amber-300/30'
+                    : syncStatus === 'error'
+                    ? 'bg-rose-500 text-white border-rose-300 hover:bg-rose-600 shadow-xs'
                     : sheetsUrl
                     ? pendingSync
                       ? 'bg-amber-400 text-slate-900 border-amber-300 hover:bg-amber-300 shadow-xs'
                       : 'bg-white/20 hover:bg-white/30 text-white border-white/25'
-                    : 'bg-black/20 hover:bg-black/30 text-teal-50 border-white/15'
+                    : 'bg-rose-500/90 hover:bg-rose-600 text-white border-rose-300/70'
                 }`}
               >
                 {syncStatus === 'syncing' ? (
@@ -73,11 +75,13 @@ export function DashboardView({
                     ? 'সিঙ্ক হচ্ছে...'
                     : !isOnline
                     ? 'অফলাইন'
+                    : syncStatus === 'error'
+                    ? 'কানেক্ট হয়নি'
                     : sheetsUrl
                     ? pendingSync
                       ? 'সিঙ্ক করুন'
                       : 'সিঙ্ক'
-                    : 'Sheet সিঙ্ক'}
+                    : 'Sheet কানেক্ট করুন'}
                 </span>
               </button>
             </div>

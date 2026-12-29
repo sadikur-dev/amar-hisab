@@ -9,6 +9,7 @@ import {
   RefreshCw,
   WifiOff,
   CloudUpload,
+  AlertCircle,
 } from 'lucide-react';
 import {
   DEFAULT_PROJECTS,
@@ -197,9 +198,7 @@ export default function App() {
       try {
         const res = await pullFromGoogleSheets(targetUrl, targetPin);
         if (Array.isArray(res.transactions)) {
-          if (!silent || res.transactions.length > 0) {
-            setTransactions(res.transactions);
-          }
+          setTransactions(res.transactions);
         }
         if (Array.isArray(res.projects) && res.projects.length > 0) {
           setProjects(res.projects);
@@ -578,6 +577,59 @@ export default function App() {
 
         {/* Main Content */}
         <main className="flex-1 w-full max-w-lg lg:max-w-6xl mx-auto px-4 lg:px-8 pt-4 lg:pt-6 pb-24 lg:pb-10">
+        {/* Global Google Sheet Connection Error Banner (Mobile & Desktop) */}
+        {(!sheetsUrl.trim() || !isOnline || syncStatus === 'error') && tab !== 'settings' && (
+          <div
+            className={`mb-4 rounded-2xl p-3.5 lg:p-4 border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-xs ${
+              !isOnline
+                ? 'bg-amber-50 border-amber-200 text-amber-900'
+                : 'bg-rose-50 border-rose-200 text-rose-900'
+            }`}
+          >
+            <div className="flex items-start gap-2.5 min-w-0">
+              {!isOnline ? (
+                <WifiOff className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+              ) : (
+                <AlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
+              )}
+              <div className="min-w-0">
+                <p className="text-xs lg:text-sm font-bold leading-snug">
+                  {!isOnline
+                    ? 'ইন্টারনেট নেই — Google Sheet কানেক্ট হচ্ছে না!'
+                    : !sheetsUrl.trim()
+                    ? 'Google Sheet কানেক্ট করা নেই!'
+                    : 'Google Sheet কানেক্ট হচ্ছে না!'}
+                </p>
+                <p className="text-[11px] lg:text-xs opacity-85 mt-0.5 leading-relaxed">
+                  {!isOnline
+                    ? 'অনলাইনে এলেই Google Sheet থেকে সর্বশেষ ডেটা লোড হবে।'
+                    : !sheetsUrl.trim()
+                    ? 'সব ডেটা Google Sheet থেকে দেখাতে সেটিংসে গিয়ে Web App URL ও পিন সেভ করুন।'
+                    : syncMessage || 'URL বা Sync PIN ভুল হতে পারে। আবার চেষ্টা করুন।'}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              {sheetsUrl.trim() && isOnline && (
+                <button
+                  onClick={() => runSmartSync(false)}
+                  disabled={syncStatus === 'syncing'}
+                  className="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-60 text-white text-xs font-bold flex items-center gap-1 transition"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${syncStatus === 'syncing' ? 'animate-spin' : ''}`} />
+                  আবার চেষ্টা করুন
+                </button>
+              )}
+              <button
+                onClick={() => setTab('settings')}
+                className="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 text-xs font-bold transition"
+              >
+                সেটিংস
+              </button>
+            </div>
+          </div>
+        )}
         {tab === 'home' && (
           <DashboardView
             ledger={ledger}
