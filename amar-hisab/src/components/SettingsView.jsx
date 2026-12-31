@@ -174,11 +174,10 @@ export function SettingsView({
 
         {syncMessage && (
           <div
-            className={`p-3 rounded-xl text-xs font-medium flex items-center gap-2 ${
-              syncStatus === 'error'
+            className={`p-3 rounded-xl text-xs font-medium flex items-center gap-2 ${syncStatus === 'error'
                 ? 'bg-rose-50 text-rose-700 border border-rose-100'
                 : 'bg-emerald-50 text-emerald-700 border border-emerald-100'
-            }`}
+              }`}
           >
             {syncStatus === 'error' ? (
               <AlertCircle className="w-4 h-4 shrink-0" />
@@ -212,50 +211,50 @@ export function SettingsView({
 
       {/* Right Column on Desktop */}
       <div className="lg:col-span-5 space-y-4">
-      {/* PWA Install Tip */}
-      <div className="bg-red-50 rounded-2xl p-4 border border-red-200 flex items-start gap-3">
-        <Smartphone className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
-        <div className="text-xs text-red-600 leading-relaxed">
-          <p className="font-bold">মোবাইলে অ্যাপ হিসেবে ইনস্টল করুন</p>
-          <p className="mt-0.5 text-red-600">
-            Android Chrome-এ মেনু (⋮) → <b>Add to Home screen</b> দিন। iPhone Safari-তে Share →{' '}
-            <b>Add to Home Screen</b> দিন।
-          </p>
-        </div>
-      </div>
-
-      {/* Offline Backup & Export */}
-      <div className="bg-white rounded-3xl p-5 border border-slate-100 shadow-xs space-y-3">
-        <h3 className="text-sm font-bold text-slate-900">ব্যাকআপ ও এক্সপোর্ট</h3>
-        <div className="grid grid-cols-2 gap-2.5">
-          <button
-            onClick={() => exportTransactionsToCSV(transactions, projects)}
-            className="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold flex items-center justify-center gap-1.5 transition"
-          >
-            <Download className="w-4 h-4" /> Excel / CSV
-          </button>
-          <button
-            onClick={() => exportFullBackupJSON(transactions, projects)}
-            className="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold flex items-center justify-center gap-1.5 transition"
-          >
-            <Download className="w-4 h-4" /> JSON ব্যাকআপ
-          </button>
+        {/* PWA Install Tip */}
+        <div className="bg-teal-50 rounded-2xl p-4 border border-teal-100 flex items-start gap-3">
+          <Smartphone className="w-5 h-5 text-teal-700 shrink-0 mt-0.5" />
+          <div className="text-xs text-teal-900 leading-relaxed">
+            <p className="font-bold">মোবাইলে অ্যাপ হিসেবে ইনস্টল করুন</p>
+            <p className="mt-0.5 text-teal-800">
+              Android Chrome-এ মেনু (⋮) → <b>Add to Home screen</b> দিন। iPhone Safari-তে Share →{' '}
+              <b>Add to Home Screen</b> দিন।
+            </p>
+          </div>
         </div>
 
-        <input
-          ref={fileRef}
-          type="file"
-          accept=".json,application/json"
-          onChange={handleFileImport}
-          className="hidden"
-        />
-        <button
-          onClick={() => fileRef.current?.click()}
-          className="w-full py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold flex items-center justify-center gap-1.5 transition"
-        >
-          <Upload className="w-4 h-4" /> আগের JSON ব্যাকআপ রিস্টোর করুন
-        </button>
-      </div>
+        {/* Offline Backup & Export */}
+        <div className="bg-white rounded-3xl p-5 border border-slate-100 shadow-xs space-y-3">
+          <h3 className="text-sm font-bold text-slate-900">ব্যাকআপ ও এক্সপোর্ট</h3>
+          <div className="grid grid-cols-2 gap-2.5">
+            <button
+              onClick={() => exportTransactionsToCSV(transactions, projects)}
+              className="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold flex items-center justify-center gap-1.5 transition"
+            >
+              <Download className="w-4 h-4" /> Excel / CSV
+            </button>
+            <button
+              onClick={() => exportFullBackupJSON(transactions, projects)}
+              className="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold flex items-center justify-center gap-1.5 transition"
+            >
+              <Download className="w-4 h-4" /> JSON ব্যাকআপ
+            </button>
+          </div>
+
+          <input
+            ref={fileRef}
+            type="file"
+            accept=".json,application/json"
+            onChange={handleFileImport}
+            className="hidden"
+          />
+          <button
+            onClick={() => fileRef.current?.click()}
+            className="w-full py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold flex items-center justify-center gap-1.5 transition"
+          >
+            <Upload className="w-4 h-4" /> আগের JSON ব্যাকআপ রিস্টোর করুন
+          </button>
+        </div>
       </div>
     </div>
   );
