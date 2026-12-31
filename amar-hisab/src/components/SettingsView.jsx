@@ -214,10 +214,10 @@ export function SettingsView({
       <div className="lg:col-span-5 space-y-4">
       {/* PWA Install Tip */}
       <div className="bg-red-50 rounded-2xl p-4 border border-red-200 flex items-start gap-3">
-        <Smartphone className="w-5 h-5 text-red-700 shrink-0 mt-0.5" />
-        <div className="text-xs text-red-900 leading-relaxed">
+        <Smartphone className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
+        <div className="text-xs text-red-600 leading-relaxed">
           <p className="font-bold">মোবাইলে অ্যাপ হিসেবে ইনস্টল করুন</p>
-          <p className="mt-0.5 text-red-800">
+          <p className="mt-0.5 text-red-600">
             Android Chrome-এ মেনু (⋮) → <b>Add to Home screen</b> দিন। iPhone Safari-তে Share →{' '}
             <b>Add to Home Screen</b> দিন।
           </p>
